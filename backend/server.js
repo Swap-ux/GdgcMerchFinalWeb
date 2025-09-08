@@ -1,3 +1,4 @@
+require("dotenv").config();
 // ------------ IMPORTS ------------
 const express = require("express");
 const path = require("path");
@@ -5,26 +6,25 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const cors = require('cors');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
-const sgMail = require('@sendgrid/mail');
+const cors = require("cors");
+const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
+const sgMail = require("@sendgrid/mail");
 
-// ------------ CONFIGURATIONS ------------
-require("dotenv").config();
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-
-// ------------ APP INITIALIZATION ------------
 const app = express();
-
-// ------------ LOAD STATIC DATA ------------
-const products = require('./products.json');
+const products = require("./products.json");
 
 // ------------ MIDDLEWARE ------------
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:3000', credentials: true }));
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use(express.static(path.join(__dirname, 'build')));
+app.use(express.static(path.join(__dirname, "build")));
 
 // ------------ DATABASE CONNECTION ------------
 mongoose
@@ -33,34 +33,58 @@ mongoose
   .catch((err) => console.error("❌ MongoDB error:", err));
 
 // ------------ MODELS ------------
-const userSchema = new mongoose.Schema({
-    name: { type: String, required: true, trim: true, minlength: 2, maxlength: 80 },
-    email: { type: String, required: true, lowercase: true, unique: true, trim: true },
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 80,
+    },
+    email: {
+      type: String,
+      required: true,
+      lowercase: true,
+      unique: true,
+      trim: true,
+    },
     password: { type: String, required: true },
     resetToken: String,
     resetTokenExp: Date,
-}, { timestamps: true });
+  },
+  { timestamps: true }
+);
 
 const User = mongoose.model("User", userSchema);
 
-const orderSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  products: [{
-    productId: { type: String },
-    title: { type: String },
-    price: { type: Number },
-    quantity: { type: Number },
-    size: { type: String },
-    color: { type: String },
-    image: { type: String },
-  }],
-  totalAmount: { type: Number, required: true },
-  shippingAddress: { type: Object, required: true },
-  paymentIntentId: { type: String, required: true, unique: true },
-  status: { type: String, default: 'succeeded' },
-}, { timestamps: true });
+const orderSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    products: [
+      {
+        productId: { type: String },
+        title: { type: String },
+        price: { type: Number },
+        quantity: { type: Number },
+        size: { type: String },
+        color: { type: String },
+        image: { type: String },
+      },
+    ],
+    totalAmount: { type: Number, required: true },
+    shippingAddress: { type: Object, required: true },
+    paymentIntentId: { type: String, required: true, unique: true },
+    status: { type: String, default: "succeeded" },
+  },
+  { timestamps: true }
+);
 
-const Order = mongoose.model('Order', orderSchema);
+const Order = mongoose.model("Order", orderSchema);
 
 // ------------ AUTH MIDDLEWARE FUNCTION ------------
 function authenticate(req, res, next) {
@@ -73,22 +97,19 @@ function authenticate(req, res, next) {
     return res.status(401).json({ message: "Invalid or expired token." });
   }
 }
-
-// ------------ API ROUTES ------------
-
 // --- User Authentication Routes ---
-app.post('/api/register', async (req, res) => {
+app.post("/api/register", async (req, res) => {
   try {
     const { name, email, password } = req.body;
     if (!name || !email || !password) {
-      return res.status(400).json({ error: 'All fields are required.' });
+      return res.status(400).json({ error: "All fields are required." });
     }
     const hash = await bcrypt.hash(password, 10);
     const user = await User.create({ name, email, password: hash });
-    res.status(201).json({ message: 'Registered!', userId: user._id });
+    res.status(201).json({ message: "Registered!", userId: user._id });
   } catch (err) {
     if (err.code === 11000) {
-      res.status(400).json({ error: 'Email already used.' });
+      res.status(400).json({ error: "Email already used." });
     } else {
       res.status(400).json({ error: err.message });
     }
@@ -110,7 +131,12 @@ app.post("/api/login", async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
-    return res.json({ message: "Login successful!", token, userId: user._id, name: user.name });
+    return res.json({
+      message: "Login successful!",
+      token,
+      userId: user._id,
+      name: user.name,
+    });
   } catch (err) {
     console.error("Login error:", err);
     return res.status(500).json({ message: "Login error", error: err.message });
@@ -122,10 +148,13 @@ app.post("/api/forgot-password", async (req, res) => {
   try {
     const { email } = req.body;
     if (!email) return res.status(400).json({ error: "Email is required." });
-    
+
     const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) {
-      return res.json({ message: "If an account with that email exists, a password reset link has been sent." });
+      return res.json({
+        message:
+          "If an account with that email exists, a password reset link has been sent.",
+      });
     }
 
     const resetToken = crypto.randomBytes(32).toString("hex");
@@ -150,11 +179,11 @@ app.post("/api/forgot-password", async (req, res) => {
         </div>
       </body>
     `;
-    
+
     const msg = {
       to: user.email,
-      from: 'Swapnildeka14@gmail.com',
-      subject: 'Password Reset Request',
+      from: "Swapnildeka14@gmail.com",
+      subject: "Password Reset Request",
       html: emailHTML,
     };
 
@@ -171,19 +200,23 @@ app.post("/api/forgot-password", async (req, res) => {
 app.post("/api/reset-password", async (req, res) => {
   try {
     const { token, newPassword } = req.body || {};
-    if (!token || !newPassword) return res.status(400).json({ error: "Token and new password required." });
-    
+    if (!token || !newPassword)
+      return res
+        .status(400)
+        .json({ error: "Token and new password required." });
+
     const user = await User.findOne({
       resetToken: token,
       resetTokenExp: { $gt: Date.now() },
     });
-    if (!user) return res.status(400).json({ error: "Invalid or expired token." });
-    
+    if (!user)
+      return res.status(400).json({ error: "Invalid or expired token." });
+
     user.password = await bcrypt.hash(newPassword, 10);
     user.resetToken = undefined;
     user.resetTokenExp = undefined;
     await user.save();
-    
+
     return res.json({ message: "Password reset successful." });
   } catch (err) {
     console.error("Reset password error:", err);
@@ -204,16 +237,16 @@ app.post("/api/create-payment-intent", authenticate, async (req, res) => {
     res.send({ clientSecret: paymentIntent.client_secret });
   } catch (error) {
     console.error("Stripe Error:", error.message);
-    res.status(500).json({ error: 'Failed to create payment intent' });
+    res.status(500).json({ error: "Failed to create payment intent" });
   }
 });
 
-app.post('/api/create-order', authenticate, async (req, res) => {
+app.post("/api/create-order", authenticate, async (req, res) => {
   try {
     const { cart, total, shippingInfo, paymentIntentId } = req.body;
     const newOrder = new Order({
       userId: req.user.userId,
-      products: cart.map(item => ({
+      products: cart.map((item) => ({
         productId: item.id,
         title: item.title,
         price: item.price,
@@ -227,19 +260,25 @@ app.post('/api/create-order', authenticate, async (req, res) => {
       paymentIntentId: paymentIntentId,
     });
     await newOrder.save();
-    res.status(201).json({ message: 'Order created successfully!', orderId: newOrder._id });
+    res
+      .status(201)
+      .json({ message: "Order created successfully!", orderId: newOrder._id });
   } catch (error) {
     console.error("Error creating order:", error);
     if (error.code === 11000) {
-      return res.status(400).json({ error: 'This payment has already been recorded.' });
+      return res
+        .status(400)
+        .json({ error: "This payment has already been recorded." });
     }
-    res.status(500).json({ error: 'Failed to save order.' });
+    res.status(500).json({ error: "Failed to save order." });
   }
 });
 
-app.get('/api/orders', authenticate, async (req, res) => {
+app.get("/api/orders", authenticate, async (req, res) => {
   try {
-    const orders = await Order.find({ userId: req.user.userId }).sort({ createdAt: -1 });
+    const orders = await Order.find({ userId: req.user.userId }).sort({
+      createdAt: -1,
+    });
     res.json(orders);
   } catch (error) {
     console.error("Error fetching orders:", error);
@@ -248,10 +287,12 @@ app.get('/api/orders', authenticate, async (req, res) => {
 });
 
 // --- Products Route ---
-app.get('/api/products', (req, res) => {
+app.get("/api/products", (req, res) => {
   res.json({ products: products });
 });
 
 // ------------ SERVER LISTENER ------------
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`🚀 Server running at http://localhost:${PORT}`));
+app.listen(PORT, () =>
+  console.log(`🚀 Server running at http://localhost:${PORT}`)
+);
