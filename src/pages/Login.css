@@ -1,30 +1,29 @@
-/* Full page background for the login route */
-
+/* Full page background */
 .login-page-background {
   min-height: 100vh;
-  width: 100%; /* Using 100% is often safer than 100vw to prevent horizontal scrollbars */
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  
-  /* Corrected background properties */
+  padding: 40px 20px; /* More padding for mobile */
   background: url("/public/images/background3.png") no-repeat center center;
   background-size: cover;
-  background-attachment: fixed; /* THIS IS THE FIX */
+  background-attachment: fixed;
 }
-/* Main authentication container */
+
+/* Main auth container */
 .main-auth {
   position: relative;
   width: 420px;
+  max-width: 100%;
   min-height: 440px;
-  background: rgba(0, 0, 0, .3);
-  border: 2px solid rgba(255, 255, 255, .3);
-  backdrop-filter: blur(20px);
-  color: white;
+  background: rgba(255, 234, 97, 0.95);
   border-radius: 15px;
   overflow: hidden;
-  transition: height .3s ease;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  color: #222;
+  transition: height 0.3s ease, transform 0.3s ease;
 }
 
 /* Adjust height for register form */
@@ -32,53 +31,46 @@
   min-height: 520px;
 }
 
-/* Form box styling (applies to all form containers) */
-.fbox,
-.fboxregister,
-.fboxforgot,
-.fboxreset {
+/* Form boxes */
+.fbox, .fboxregister, .fboxforgot, .fboxreset {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   padding: 40px;
-  transition: transform .5s ease-in-out;
+  transition: transform 0.5s ease-in-out;
 }
-
-/* --- Form Sliding Animations --- */
 
 /* Initial positions */
 .fbox { transform: translateX(0); }
 .fboxregister, .fboxforgot, .fboxreset { transform: translateX(100%); }
 
-/* When registering (slide class) */
+/* Sliding logic */
 .main-auth.slide .fbox { transform: translateX(-100%); }
 .main-auth.slide .fboxregister { transform: translateX(0); }
-
-/* When forgetting password (forgot class) */
 .main-auth.forgot .fbox, .main-auth.forgot .fboxregister { transform: translateX(-100%); }
 .main-auth.forgot .fboxforgot { transform: translateX(0); }
 .main-auth.forgot .fboxreset { transform: translateX(100%); }
-
-/* When resetting password (reset class) */
 .main-auth.reset .fbox, .main-auth.reset .fboxregister, .main-auth.reset .fboxforgot { transform: translateX(-100%); }
 .main-auth.reset .fboxreset { transform: translateX(0); }
 
-
-/* Form Content Styling */
+/* Headings */
 .fbox h2, .fboxregister h2, .fboxforgot h2, .fboxreset h2 {
-  font-size: 35px;
+  font-size: 30px;
   margin-bottom: 20px;
   text-align: center;
+  color: #222;
 }
 
+/* Description text */
 .form-description {
   margin-bottom: 20px;
   font-size: 14px;
   text-align: center;
-  color: rgba(255, 255, 255, 0.9);
+  color: #333;
 }
 
+/* Input boxes */
 .ibox {
   position: relative;
   width: 100%;
@@ -89,16 +81,17 @@
 .ibox input {
   width: 100%;
   height: 100%;
-  background: transparent;
-  border: 2px solid rgba(255, 255, 255, .3);
+  background: rgba(255,255,255,0.8);
+  border: none;
   border-radius: 40px;
   padding: 0 45px 0 20px;
   font-size: 16px;
-  color: white;
+  color: #222;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
 }
 
 .ibox input::placeholder {
-  color: rgba(255, 255, 255, 0.8);
+  color: #555;
 }
 
 .ibox i {
@@ -107,20 +100,26 @@
   right: 20px;
   transform: translateY(-50%);
   font-size: 20px;
+  color: #222;
 }
 
+/* Buttons */
 .button {
   width: 100%;
   height: 45px;
-  background: white;
-  color: black;
+  background: #222;
+  color: #fff;
   border: none;
   border-radius: 40px;
   font-size: 16px;
   font-weight: 500;
   margin-top: 20px;
   cursor: pointer;
-  transition: opacity 0.3s ease;
+  transition: all 0.3s ease;
+}
+
+.button:hover {
+  background: #555;
 }
 
 .button:disabled {
@@ -128,6 +127,7 @@
   cursor: not-allowed;
 }
 
+/* Paragraph links */
 .fbox p, .fboxregister p, .fboxforgot p, .fboxreset p {
   margin-top: 15px;
   font-size: 14px;
@@ -135,10 +135,9 @@
 }
 
 .fbox p a, .fboxregister p a, .fboxforgot p a, .fboxreset p a {
-  color: white;
+  color: #222;
   text-decoration: none;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .fbox p a:hover, .fboxregister p a:hover, .fboxforgot p a:hover, .fboxreset p a:hover {
@@ -148,13 +147,11 @@
 /* Alert Box Styling */
 .alert {
   position: absolute;
-  top: -100px; /* Start hidden above the box */
+  top: -100px;
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 40px);
   padding: 15px;
-  background: #f44336; /* Default error */
-  color: white;
   border-radius: 8px;
   text-align: center;
   z-index: 10;
@@ -162,11 +159,39 @@
   transition: top 0.5s ease, opacity 0.5s ease;
 }
 
-.alert.success {
-  background: #4CAF50; /* Success green */
-}
+.alert.success { background: #4CAF50; }
+.alert.error { background: #f44336; }
+.alert.show { top: 20px; opacity: 1; }
 
-.alert.show {
-  top: 20px; /* Slide into view */
-  opacity: 1;
+/* --- Mobile Responsiveness --- */
+@media (max-width: 480px) {
+  .main-auth {
+    width: 100%;
+    min-height: 480px;
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .fbox, .fboxregister, .fboxforgot, .fboxreset {
+    padding: 20px;
+  }
+
+  .ibox input {
+    font-size: 14px;
+    padding: 0 40px 0 15px;
+  }
+
+  .ibox i {
+    font-size: 18px;
+  }
+
+  .button {
+    font-size: 14px;
+  }
+
+  /* Ensure there's space from top navbar */
+  .login-page-background {
+    padding-top: 80px; /* Adjust according to your navbar height */
+    padding-bottom: 40px;
+  }
 }
