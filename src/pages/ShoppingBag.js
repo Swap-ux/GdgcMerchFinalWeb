@@ -1,10 +1,10 @@
 import React, { useContext } from "react";
 import { AppContext } from "../context/AppContext";
 import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+
 function ShoppingBag() {
-  const { shoppingBag, setShoppingBag, user } = useContext(AppContext);
-  const navigate = useNavigate();
+  const { shoppingBag, setShoppingBag } = useContext(AppContext);
+
   const updateQuantity = (index, newQuantity) => {
     if (newQuantity <= 0) {
       removeItem(index);
@@ -16,15 +16,7 @@ function ShoppingBag() {
     );
     setShoppingBag(updatedBag);
   };
-  const handleCheckout = () => {
-    if (!user) {
-      // If not logged in, redirect to login
-      navigate("/login");
-    } else {
-      // If logged in, go to checkout
-      navigate("/checkout");
-    }
-  };
+
   const removeItem = (index) => {
     const updatedBag = shoppingBag.filter((_, i) => i !== index);
     setShoppingBag(updatedBag);
@@ -226,12 +218,12 @@ function ShoppingBag() {
                 </div>
               </div>
 
-              <button
-                onClick={handleCheckout}
+              <Link
+                to="/checkout"
                 className="w-full block text-center bg-gray-900 text-white py-2.5 sm:py-3 px-6 rounded-lg font-semibold hover:bg-gray-800 transition-colors mb-3 sm:mb-4 text-sm sm:text-base"
               >
                 Proceed to Checkout
-              </button>
+              </Link>
 
               <Link
                 to="/"
