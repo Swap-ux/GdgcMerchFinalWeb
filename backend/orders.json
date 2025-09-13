@@ -1,0 +1,17 @@
+[
+  {
+    "order_id": "order_RGutdLGPAQfoQo",
+    "amount": 1200,
+    "currency": "INR",
+    "receipt": "receipt#1",
+    "status": "created"
+  },
+  {
+    "order_id": "order_RGvB5FQJIU1uIT",
+    "amount": 1200,
+    "currency": "INR",
+    "receipt": "receipt#1",
+    "status": "paid",
+    "payment_id": "pay_RGvDWOOFTGsWaT"
+  }
+]
